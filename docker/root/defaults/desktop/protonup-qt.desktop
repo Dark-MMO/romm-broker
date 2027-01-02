@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=ProtonUp-Qt
+Exec=/opt/protonup-qt/AppRun
+Icon=/opt/protonup-qt/net.davidotek.pupgui2.png
+Terminal=false
+Categories=Game;Utility;

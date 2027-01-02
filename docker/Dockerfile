@@ -785,6 +785,55 @@ RUN --mount=type=secret,id=github_token --mount=type=bind,source=docker/scripts/
     /usr/local/bin/ && \
   chmod +x \
     /usr/local/bin/flips && \
+  echo "**** install steam packages ****" && \
+  dpkg --add-architecture i386 && \
+  apt-get update && \
+  apt-get install -y --no-install-recommends \
+    bubblewrap \
+    libc6:i386 \
+    libegl1:i386 \
+    libfakechroot:amd64 \
+    libfakechroot:i386 \
+    libgbm1:i386 \
+    libgl1:i386 \
+    libgl1-mesa-dri:i386 \
+    mesa-libgallium:i386 \
+    mesa-va-drivers:i386 \
+    mesa-vulkan-drivers:i386 \
+    steam-libs \
+    steam-libs-i386 \
+    zenity && \
+  echo "**** install steam ****" && \
+  curl -fo \
+    /tmp/steam.deb -L \
+    "https://cdn.fastly.steamstatic.com/client/installer/steam.deb" && \
+  apt-get install -y \
+    /tmp/steam.deb && \
+  echo "**** install umu run ****" && \
+  UMU_RELEASE=$(/gh-api "repos/Open-Wine-Components/umu-launcher/releases/latest" \
+    | jq -er '.tag_name') && \
+  echo "${UMU_RELEASE}" > /usr/share/webstation/versions.d/umu-launcher && \
+  curl -fo \
+    /tmp/umu.deb -L \
+    "https://github.com/Open-Wine-Components/umu-launcher/releases/download/${UMU_RELEASE}/python3-umu-launcher_${UMU_RELEASE}-1_amd64_ubuntu-resolute.deb" && \
+  apt-get install -y \
+    /tmp/umu.deb && \
+  echo "**** install protonupqt ****" && \
+  PRQT_RELEASE=$(/gh-api "repos/DavidoTek/ProtonUp-Qt/releases/latest" \
+    | jq -er '.tag_name') && \
+  echo "${PRQT_RELEASE}" > /usr/share/webstation/versions.d/protonup-qt && \
+  curl -fo \
+    /tmp/prqt.app -L \
+    "https://github.com/DavidoTek/ProtonUp-Qt/releases/download/${PRQT_RELEASE}/ProtonUp-Qt-${PRQT_RELEASE#v}-x86_64.AppImage" && \
+  cd /tmp && \
+  chmod +x prqt.app && \
+  ./prqt.app --appimage-extract && \
+  mv \
+    squashfs-root \
+    /opt/protonup-qt && \
+  echo "**** copy fake udev libs ****" && \
+  if [ -d /opt/lib ]; then cp /opt/lib/* /usr/lib/; else echo "WARNING: no /opt/lib in base image"; fi && \
+  ldconfig && \
   echo "**** make extracted appimages readable by abc ****" && \
   chmod -R a+rX /opt && \
   echo "**** cleanup ****" && \
@@ -854,6 +903,8 @@ COPY --from=eden / /
 COPY --from=lichii / /
 COPY --from=xbased-out / /
 COPY docker/root /
+# files uploaded through the GitHub website lose their executable bit
+RUN chmod +x /usr/bin/wrapped-steam /usr/bin/steamdeps
 
 # ports and volumes
 EXPOSE 3001
