@@ -103,7 +103,7 @@ env:
   # The image keeps the name it had in its own repository, so nobody's
   # compose file changes. Both packages are owned by the organisation and
   # grant this repository write access in their settings.
-  IMAGE: ghcr.io/romm-streaming/romm-webstation
+  IMAGE: ghcr.io/dark-mmo/romm-webstation
   PACKAGE: romm-webstation
   # The commit every job checks out. Empty means the one that triggered the run.
   BUILD_REF: ${{ inputs.ref || github.sha }}
